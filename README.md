@@ -131,7 +131,7 @@ SatuPintu-AI/
 Karena ukuran bobot model `model.safetensors` (~498 MB) melebihi batas ukuran file standar GitHub, folder `models/model_indobert_satupintu/` dikecualikan dari repositori Git.
 
 1. Unduh arsip model melalui tautan Google Drive berikut:
-   - **Tautan Model IndoBERT**: [LINK_MODEL_GOOGLE_DRIVE]
+   - **Tautan Model IndoBERT**: https://drive.google.com/file/d/1HlXacssOHBXotIz07jtjZkyJc8d6vI5h/view?usp=sharing
 2. Ekstrak isi `model_indobert_satupintu.zip` ke dalam folder `models/` sehingga strukturnya menjadi:
    ```text
    models/model_indobert_satupintu/
