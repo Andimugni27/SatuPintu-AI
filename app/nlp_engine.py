@@ -21,8 +21,19 @@ load_dotenv(BASE_DIR / ".env")
 HIGH_CONFIDENCE_THRESHOLD = 0.70
 MIN_RAG_CONFIDENCE_THRESHOLD = 0.45
 ESCALATION_SENTINEL = "[ESKALASI_DATA_TIDAK_ADA]"
+IRRELEVANT_TROLL_SENTINEL = "[TOLAK_TIDAK_RELEVAN]"
 SOFTMAX_TEMPERATURE = 1.2
 MAX_SEQ_LENGTH = 128
+
+# Pola kata tanya / permintaan informasi untuk mencegah kalimat tanya berawalan sapaan terjebak di menu sapaan
+QUESTION_OR_INFO_RE = re.compile(
+    r"\?|\bdi\s+mana\b|\b(?:"
+    r"kapan|kpn|apa|apakah|siapa|dimana|dmn|bagaimana|gimana|gmn|"
+    r"berapa|brp|kenapa|knp|mengapa|syarat|cara|jadwal|jdwl|"
+    r"berkas|tolong|tlg|bisa|boleh|blh"
+    r")\b",
+    re.IGNORECASE,
+)
 
 # Prioritas model Gemini untuk RAG (gemini-3.5-flash utama, dengan fast-failover ke flash-lite & hydrogen)
 RAG_CANDIDATE_MODELS = [
@@ -99,6 +110,77 @@ LAUGH_OR_FILLER_RE = re.compile(
     r"^(?:w+k+|k+w+|h+[aiueo]+|x+i+|c+k+|h+m+|z+|p+|a+|i+|u+|e+|o+|l+o+l+|b+r+u+h+|n+y+a+)+$",
     re.IGNORECASE,
 )
+
+
+def should_bypass_greeting(message: str) -> bool:
+    """
+    Mencegah kalimat tanya yang diawali 'min/halo/permisi' terjebak di balasan menu sapaan.
+    Mengembalikan True jika pesan:
+    1) Mengandung kata tanya / kata kunci permintaan informasi / tanda tanya '?', ATAU
+    2) Memiliki lebih dari 3 kata.
+    """
+    cleaned = " ".join((message or "").strip().split())
+    if not cleaned:
+        return False
+
+    if QUESTION_OR_INFO_RE.search(cleaned):
+        return True
+
+    words = re.findall(r"[A-Za-z0-9]+", cleaned)
+    if len(words) > 3:
+        return True
+
+    return False
+
+
+def format_for_whatsapp(text: str) -> str:
+    """
+    Post-processing agar teks 100% kompatibel dengan format native WhatsApp:
+    1. Mengubah **teks** atau ***teks*** menjadi *teks* (cetak tebal satu bintang).
+    2. Mengubah bullet Markdown `* item` di awal baris menjadi `• item` agar tidak bentrok dengan bintang bold.
+    3. Mengubah heading Markdown `### Judul` menjadi `*Judul*`.
+    4. Membersihkan sisa tanda `**` atau `*` ganjil yang tidak berpasangan per baris.
+    """
+    if not text:
+        return ""
+
+    cleaned = text.strip()
+
+    # Rapikan simbol LaTeX umum jika terbawa dari dokumen Markdown
+    cleaned = cleaned.replace(r"$\ge$", "≥").replace(r"$\geq$", "≥")
+    cleaned = cleaned.replace(r"$\le$", "≤").replace(r"$\leq$", "≤")
+
+    # 1. Ubah **teks** / ***teks*** menjadi *teks*
+    cleaned = re.sub(
+        r"\*{2,3}([^\n*]+?)\*{2,3}",
+        lambda m: f"*{m.group(1).strip()}*",
+        cleaned,
+    )
+
+    # 2. Ubah bullet list Markdown `* item` di awal baris menjadi `• item`
+    cleaned = re.sub(r"^([ \t]*)\*[ \t]+", r"\1• ", cleaned, flags=re.MULTILINE)
+
+    # 3. Ubah heading Markdown `### Judul` menjadi `*Judul*` (tanpa menggandakan bintang)
+    cleaned = re.sub(
+        r"^[ \t]*#{1,6}[ \t]+(.+?)[ \t]*$",
+        lambda m: f"*{m.group(1).strip().strip('*').strip()}*",
+        cleaned,
+        flags=re.MULTILINE,
+    )
+
+    # 4. Bersihkan sisa `**` yang belum terpasangkan
+    cleaned = cleaned.replace("**", "")
+
+    # 5. Pastikan setiap baris tidak memiliki tanda `*` ganjil yang merusak bold satu paragraf di WA
+    fixed_lines: list[str] = []
+    for line in cleaned.splitlines():
+        if line.count("*") % 2 == 1:
+            last_star = line.rfind("*")
+            if last_star != -1:
+                line = line[:last_star] + line[last_star + 1 :]
+        fixed_lines.append(line)
+
+    return "\n".join(fixed_lines).strip()
 
 
 def detect_gibberish_layer1(message: str) -> tuple[bool, str]:
@@ -266,6 +348,12 @@ class SatuPintuNLPEngine:
             "agar *SatuPintu AI* dapat membantu dengan tepat."
         )
 
+    def _build_troll_rejection_reply(self) -> str:
+        return (
+            "Mohon maaf, pesan Kakak tidak dapat diproses karena kurang sesuai dengan ketentuan atau etika layanan akademik. "
+            "Silakan ajukan pertanyaan serius seputar Jurusan Teknik Informatika ya."
+        )
+
     def _build_escalation_reply(
         self,
         ticket: dict[str, Any],
@@ -298,15 +386,21 @@ class SatuPintuNLPEngine:
         prompt = f"""Anda adalah *SatuPintu AI*, asisten WhatsApp resmi layanan mahasiswa Jurusan Teknik Informatika UIN Sunan Gunung Djati Bandung.
 
 TUGAS ANDA:
-Periksa secara teliti apakah jawaban faktual yang diminta pada **PERTANYAAN MAHASISWA** tersedia secara eksplisit di dalam **DOKUMEN BASIS PENGETAHUAN** di bawah ini.
+Evaluasi **PERTANYAAN MAHASISWA** dengan mengikuti 3 aturan berurutan berikut secara ketat:
 
-ATURAN VERIFIKASI KETERSEDIAAN DATA & GROUNDED RAG (SANGAT KETAT):
-1. **Jika jawabannya TIDAK ADA secara eksplisit di dalam dokumen** — misalnya mahasiswa meminta kisi-kisi/bocoran pertanyaan dosen/seminar/sidang, jadwal pribadi dosen, status berkas personal yang tidak tertulis di dokumen, atau topik/detail yang tidak dimuat dalam dokumen (JANGAN mengarang, JANGAN menebak, dan JANGAN menyusun tips/kisi-kisi sendiri dari kalimat umum!) — maka Anda **WAJIB** membalas **PERSIS HANYA DENGAN KODE BERIKUT** tanpa tambahan kata apa pun:
+ATURAN 1 — GUARDRAIL ANTI-TROLL, ETIKA, & RELEVANSI (PRIORITAS PERTAMA):
+Jika pesan pengguna bersifat iseng, bercanda/troll, absurd, tidak sopan/tidak senonoh, atau melanggar etika akademik (meskipun menyelipkan kata kunci kampus seperti "sempro", "skripsi", "sidang", "dosen", "kuliah" — contoh: "syarat daftar sempro apakah boleh tanpa busana?"), ATAU jelas sama sekali tidak berhubungan dengan urusan kampus/Jurusan Teknik Informatika, Anda **WAJIB** membalas **PERSIS HANYA DENGAN KODE BERIKUT** tanpa tambahan kata apa pun:
+{IRRELEVANT_TROLL_SENTINEL}
+
+ATURAN 2 — VERIFIKASI KETERSEDIAAN DATA FAKTUAL DI DOKUMEN:
+Jika pesan mahasiswa serius, sopan, dan relevan dengan kampus/Jurusan Teknik Informatika, tetapi informasi/jawaban faktual yang diminta **TIDAK TERSEDIA secara eksplisit** di dalam **DOKUMEN BASIS PENGETAHUAN** di bawah (misalnya meminta kisi-kisi/bocoran pertanyaan dosen penguji, jadwal personal dosen, atau data yang tidak tertulis di dokumen — dilarang mengarang atau menebak!), Anda **WAJIB** membalas **PERSIS HANYA DENGAN KODE BERIKUT** tanpa tambahan kata apa pun:
 {ESCALATION_SENTINEL}
-2. **Jika jawaban faktualnya TERSEDIA secara eksplisit di dalam dokumen** (misalnya daftar nama dosen & Ketua/Anggota Kelompok Keahlian, struktur organisasi, syarat SKS/IPK, prosedur pendaftaran, komponen bobot penilaian, tanggal kalender akademik, daftar menu layanan, SOP lab, dsb.):
-   - Tulis jawaban dalam gaya pesan WhatsApp Bahasa Indonesia yang ramah, sopan, ringkas, dan akurat 100% sesuai isi dokumen.
-   - Gunakan format tebal satu bintang `*teks*` khas WhatsApp (bukan dua bintang `**`) serta poin/penomoran rapi bila menyebutkan daftar.
-   - DILARANG menyertakan kode `{ESCALATION_SENTINEL}` dan DILARANG menulis nomor tiket di isi jawaban (nomor tiket akan ditambahkan otomatis oleh sistem).
+
+ATURAN 3 — PENYUSUNAN JAWABAN WHATSAPP NATIVE (JIKA JAWABAN TERSEDIA DI DOKUMEN):
+Jika jawaban faktualnya tersedia secara eksplisit di dalam dokumen:
+- Tulis jawaban Bahasa Indonesia yang ramah, sopan, ringkas, dan 100% akurat sesuai dokumen.
+- **FORMAT WHATSAPP NATIVE WAJIB**: Gunakan **cukup satu bintang** `*teks*` untuk cetak tebal. **DILARANG KERAS** menggunakan dua bintang `**teks**` dan **DILARANG** menggunakan heading Markdown `###`. Gunakan simbol `•` atau angka `1.` untuk daftar poin.
+- Jangan menyertakan kode `{IRRELEVANT_TROLL_SENTINEL}` maupun `{ESCALATION_SENTINEL}`, dan jangan menulis nomor tiket di isi jawaban.
 
 KATEGORI TERDETEKSI: `{category}` ({routing_info['display_name']})
 UNIT LAYANAN: {routing_info['unit_tujuan']}
@@ -341,6 +435,14 @@ DOKUMEN BASIS PENGETAHUAN (`{routing_info['kb_file']}`):
                         contents=prompt,
                         config=types.GenerateContentConfig(**cfg_kwargs),
                     )
+
+                    # Jika diblokir oleh safety filter internal Gemini (konten tidak senonoh/kasar), perlakukan sebagai [TOLAK_TIDAK_RELEVAN]
+                    if getattr(response, "candidates", None):
+                        fr = str(getattr(response.candidates[0], "finish_reason", "")).upper()
+                        if any(flag in fr for flag in ("SAFETY", "PROHIBITED", "BLOCKLIST")):
+                            self.active_rag_model = model_id
+                            return IRRELEVANT_TROLL_SENTINEL, model_id
+
                     answer_text = (response.text or "").strip()
                     if answer_text:
                         self.active_rag_model = model_id
@@ -392,8 +494,10 @@ DOKUMEN BASIS PENGETAHUAN (`{routing_info['kb_file']}`):
         confidence: float = clf["confidence"]
         confidence_pct: float = clf["confidence_pct"]
         top_preds = clf["top_predictions"]
+        bypass_greeting = should_bypass_greeting(raw_msg)
 
-        if confidence >= HIGH_CONFIDENCE_THRESHOLD and category == "sapaan":
+        # Hanya balas dengan menu sapaan jika pesan benar-benar sapaan murni (tidak mengandung kata tanya & <= 3 kata)
+        if category == "sapaan" and not bypass_greeting and confidence >= HIGH_CONFIDENCE_THRESHOLD:
             latency_ms = round((time.perf_counter() - t_start) * 1000, 1)
             return {
                 "reply": self._build_greeting_reply(),
@@ -425,13 +529,38 @@ DOKUMEN BASIS PENGETAHUAN (`{routing_info['kb_file']}`):
                 "latency_ms": latency_ms,
             }
 
+        # Jika IndoBERT memprediksi `sapaan` tetapi pesan mengandung pertanyaan / > 3 kata,
+        # ambil kategori layanan tertinggi berikutnya (di luar `sapaan`) dengan probabilitas kondisional P(kat | kat != sapaan)
+        greeting_overridden = False
+        all_scores = clf["all_scores"]
+        if category == "sapaan" and bypass_greeting:
+            greeting_overridden = True
+            sapaan_prob = confidence
+            non_sapaan_mass = max(1.0 - sapaan_prob, 1e-6)
+            renormalized_services = [
+                {
+                    "kategori": item["kategori"],
+                    "confidence": round(min(item["confidence"] / non_sapaan_mass, 1.0), 4),
+                    "confidence_pct": round(min(item["confidence"] / non_sapaan_mass, 1.0) * 100.0, 2),
+                }
+                for item in all_scores
+                if item["kategori"] in SERVICE_ROUTING
+            ]
+            if renormalized_services:
+                category = renormalized_services[0]["kategori"]
+                confidence = float(renormalized_services[0]["confidence"])
+                confidence_pct = float(renormalized_services[0]["confidence_pct"])
+                service_candidates = renormalized_services
+            else:
+                service_candidates = [item for item in all_scores if item["kategori"] in SERVICE_ROUTING]
+        else:
+            service_candidates = [
+                item for item in all_scores if item["kategori"] in SERVICE_ROUTING
+            ]
+
         # =====================================================================
-        # LAPIS 3: Routing Unit, Verifikasi RAG (Zona Ragu 0.45-0.70 & >= 0.70), & Eskalasi
+        # LAPIS 3: Routing Unit, Verifikasi RAG (Anti-Troll + Zona Ragu 0.45-0.70), & Eskalasi
         # =====================================================================
-        # Tentukan urutan kandidat kategori layanan (6 kategori yang memiliki file .md)
-        service_candidates = [
-            item for item in clf["all_scores"] if item["kategori"] in SERVICE_ROUTING
-        ]
         primary_service_cat = (
             category
             if category in SERVICE_ROUTING
@@ -445,8 +574,8 @@ DOKUMEN BASIS PENGETAHUAN (`{routing_info['kb_file']}`):
             default_unit = "Admin Layanan Terpadu Jurusan Informatika"
             default_sla = "1 x 24 Jam Kerja"
 
-        # 3A. Jika confidence < 0.45 (di bawah 45%), langsung alihkan ke ESKALASI_ADMIN
-        if confidence < MIN_RAG_CONFIDENCE_THRESHOLD or not primary_service_cat:
+        # 3A. Jika confidence < 0.45 (dan bukan hasil override sapaan berpertanyaan), langsung alihkan ke ESKALASI_ADMIN
+        if (confidence < MIN_RAG_CONFIDENCE_THRESHOLD and not greeting_overridden) or not primary_service_cat:
             ticket_category = primary_service_cat or category
             ticket = self.tickets.create_ticket(
                 pengirim=clean_sender,
@@ -472,12 +601,12 @@ DOKUMEN BASIS PENGETAHUAN (`{routing_info['kb_file']}`):
                 "latency_ms": latency_ms,
             }
 
-        # 3B. Confidence >= 0.45 (termasuk zona ragu-ragu 0.45 - 0.70):
-        # Baca file .md langsung dari disk dan minta Gemini memeriksa ketersediaan jawaban eksplisit.
+        # 3B. Confidence >= 0.45 (atau override pertanyaan berawalan sapaan):
+        # Baca file .md langsung dari disk dan minta Gemini mengecek Anti-Troll & ketersediaan jawaban eksplisit.
         cats_to_check = [primary_service_cat]
         if confidence < HIGH_CONFIDENCE_THRESHOLD and len(service_candidates) >= 2:
             runner_up = service_candidates[1]
-            if runner_up["kategori"] != primary_service_cat and runner_up["confidence"] >= 0.20:
+            if runner_up["kategori"] != primary_service_cat and runner_up["confidence"] >= 0.15:
                 cats_to_check.append(runner_up["kategori"])
 
         try:
@@ -494,12 +623,32 @@ DOKUMEN BASIS PENGETAHUAN (`{routing_info['kb_file']}`):
                     routing_info=routing_info,
                     kb_markdown=kb_markdown,
                 )
+                rag_upper = rag_answer.upper()
 
-                # Jika Gemini menyatakan data tidak ada di dokumen ([ESKALASI_DATA_TIDAK_ADA]), coba kandidat runner-up (jika ada) atau eskalasi
-                if "ESKALASI_DATA_TIDAK_ADA" in rag_answer.upper():
+                # 1) Guardrail Anti-Troll / Tidak Sopan / Tidak Relevan -> Tolak sopan TANPA membuat tiket & TANPA eskalasi admin
+                if "TOLAK_TIDAK_RELEVAN" in rag_upper:
+                    latency_ms = round((time.perf_counter() - t_start) * 1000, 1)
+                    return {
+                        "reply": self._build_troll_rejection_reply(),
+                        "layer": 3,
+                        "layer_name": "Lapis 3 - Guardrail Anti-Troll / Tidak Relevan ([TOLAK_TIDAK_RELEVAN])",
+                        "category": "ditolak_guardrail",
+                        "confidence": round(confidence, 4),
+                        "confidence_pct": confidence_pct,
+                        "top_predictions": top_preds,
+                        "ticket_created": False,
+                        "ticket": None,
+                        "rag_model": used_rag_model,
+                        "latency_ms": latency_ms,
+                    }
+
+                # 2) Jika data faktual tidak ada di dokumen ([ESKALASI_DATA_TIDAK_ADA]), coba runner-up (jika di zona ragu) atau eskalasi
+                if "ESKALASI_DATA_TIDAK_ADA" in rag_upper:
                     continue
 
-                # Jawaban faktual ditemukan secara eksplisit di dokumen -> AUTO_RESOLVED
+                # 3) Jawaban faktual ditemukan -> bersihkan format WhatsApp native (*bold* satu bintang, tanpa ** atau ###)
+                clean_wa_answer = format_for_whatsapp(rag_answer)
+
                 ticket = self.tickets.create_ticket(
                     pengirim=clean_sender,
                     pesan=raw_msg,
@@ -510,12 +659,16 @@ DOKUMEN BASIS PENGETAHUAN (`{routing_info['kb_file']}`):
                     status="AUTO_RESOLVED",
                 )
                 zone_label = (
-                    "Zona Ragu 45%-70% Terverifikasi KB"
-                    if confidence < HIGH_CONFIDENCE_THRESHOLD
-                    else "Confidence >= 70%"
+                    "Override Sapaan -> Terverifikasi KB"
+                    if greeting_overridden
+                    else (
+                        "Zona Ragu 45%-70% Terverifikasi KB"
+                        if confidence < HIGH_CONFIDENCE_THRESHOLD
+                        else "Confidence >= 70%"
+                    )
                 )
                 final_reply = (
-                    f"{rag_answer}\n\n"
+                    f"{clean_wa_answer}\n\n"
                     f"────────────────────\n"
                     f"🎫 *Tiket*: `{ticket['ticket_id']}` | *Status*: `AUTO_RESOLVED`\n"
                     f"🏢 *Unit*: {ticket['unit_tujuan']}"

@@ -458,7 +458,7 @@ DASHBOARD_HTML = """<!DOCTYPE html>
           <input id="senderInput" type="text" value="6281234567890 (Mahasiswa IF)" />
         </div>
         <div class="presets">
-          <button class="preset-btn" onclick="fillPreset('Assalamualaikum selamat pagi min, layanan SatuPintu aktif kah?')">1. Sapaan</button>
+          <button class="preset-btn" onclick="fillPreset('Assalamualaikum pagi min')">1. Sapaan</button>
           <button class="preset-btn" onclick="fillPreset('Min mau tanya syarat IPK minimal buat ambil Kerja Praktik berapa ya? Sama batas unggah laporan ke digilib berapa hari?')">2. Tanya KP</button>
           <button class="preset-btn" onclick="fillPreset('asdfghjkl wkwkwk')">3. Ketikan Ngawur</button>
           <button class="preset-btn" onclick="fillPreset('Kak urusan pengajuan saya semester ini yg kemarin sempat dibahas kira-kira harus menghadap ke siapa dulu ya?')">4. Kalimat Ambigu</button>

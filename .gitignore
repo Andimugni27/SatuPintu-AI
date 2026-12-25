@@ -32,3 +32,6 @@ models/*.zip
 *.log
 .DS_Store
 Thumbs.db
+
+*.rar
+*.zip

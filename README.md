@@ -52,7 +52,10 @@ flowchart TD
 2. **Lapis 2 — Klasifikasi IndoBERT & Filter Non-Layanan**: Menjalankan inferensi model `indobenchmark/indobert-base-p1` hasil *fine-tuning* pada CPU. Pesan `sapaan` dan `di_luar_cakupan` berkeyakinan tinggi (`>= 70%`) langsung dijawab sopan tanpa dicatat sebagai tiket layanan.
 3. **Lapis 3 — Routing Unit, Grounded RAG Gemini, & Eskalasi**:
    - **`confidence < 0.45`**: Pesan terlalu ambigu sehingga langsung dicatat sebagai `ESKALASI_ADMIN` di `data/tickets.csv` dan diteruskan ke admin manusia.
-   - **`confidence >= 0.45` (termasuk Zona Ragu-Ragu `0.45 – 0.70`)**: Sistem membaca file `.md` kategori teratas langsung dari *disk* (*tanpa cache lama*) dan menginstruksikan Gemini memeriksa apakah jawaban faktual tersedia secara eksplisit. Jika tersedia, jawaban dikirim dan tiket berstatus `AUTO_RESOLVED`. Jika tidak tersedia di dokumen, Gemini membalas dengan kode `[ESKALASI_DATA_TIDAK_ADA]` dan sistem otomatis mencatat tiket sebagai `ESKALASI_ADMIN`.
+   - **`confidence >= 0.45` (termasuk Zona Ragu-Ragu `0.45 – 0.70` & Override Pertanyaan Berawalan Sapaan)**: Sistem membaca file `.md` kategori teratas langsung dari *disk* (*tanpa cache lama*) dan menjalankan evaluasi berjenjang di Gemini:
+     1. **Guardrail Anti-Troll / Etika (`[TOLAK_TIDAK_RELEVAN]`)**: Pesan iseng, absurd, tidak sopan, atau melanggar etika akademik langsung ditolak secara sopan **tanpa membuat tiket** dan **tanpa eskalasi ke admin**.
+     2. **Verifikasi Ketersediaan Data (`[ESKALASI_DATA_TIDAK_ADA]`)**: Jika pertanyaan serius namun datanya tidak tercantum eksplisit di dokumen, sistem otomatis mengalihkannya sebagai tiket `ESKALASI_ADMIN`.
+     3. **Jawaban Terverifikasi (`AUTO_RESOLVED`)**: Jika fakta tersedia di dokumen, jawaban diformat khusus WhatsApp *native* (`*bold*` satu bintang) dan dicatat sebagai `AUTO_RESOLVED`.
 
 ---
 
