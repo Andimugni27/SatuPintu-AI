@@ -1,0 +1,16 @@
+{
+  "name": "satupintu-wa-bridge",
+  "version": "1.0.0",
+  "description": "Jembatan WhatsApp Business (Scan QR Terminal) ke Backend FastAPI SatuPintu AI",
+  "type": "module",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js",
+    "reset-auth": "node index.js --reset-auth"
+  },
+  "dependencies": {
+    "@whiskeysockets/baileys": "^7.3.0",
+    "pino": "^10.4.0",
+    "qrcode-terminal": "^0.12.0"
+  }
+}

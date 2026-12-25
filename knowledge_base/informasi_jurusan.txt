@@ -1,0 +1,176 @@
+# Profil Pimpinan, Kelompok Keahlian (KK), dan Dosen Jurusan Teknik Informatika UIN Sunan Gunung Djati Bandung
+
+## 1. Struktur Pimpinan dan Pengelola Jurusan
+- **Ketua Jurusan:** Dian Sa'adillah Maylawati, S.Kom., M.T., Ph.D.
+- **Sekretaris Jurusan:** Agung Wahana, M.T.
+- **Redaktur Website:** Jumadi, S.T., M.Cs.
+- **Koordinator Laboratorium Informatika:** Wildan Budiawan Zulfikar, S.T., M.Kom.
+
+Jurusan Teknik Informatika memiliki 2 Kelompok Keahlian (KK), yaitu **KK Kecerdasan Artifisial (Artificial Intelligence / AI)** dan **KK Distributed Computing**.
+
+---
+
+## 2. Kelompok Keahlian (KK) Kecerdasan Artifisial (AI)
+
+- **Aldy Rialdy Atmadja, S.T., M.T.**
+  - Jabatan: Ketua KK Kecerdasan Artifisial / Dosen
+  - Kelompok Keahlian: Kecerdasan Artifisial (AI)
+  - Email: aldyrialdy@uinsgd.ac.id
+  - Bidang Keahlian / Minat Riset: Computational Linguistics, Machine Learning, Data Mining, Platform Based Development
+
+- **Dian Sa'adillah Maylawati, S.Kom., M.T., Ph.D.**
+  - Jabatan: Ketua Jurusan / Dosen
+  - Kelompok Keahlian: Kecerdasan Artifisial (AI)
+  - Email: diansm@uinsgd.ac.id
+  - Bidang Keahlian / Minat Riset: Machine Learning, Natural Language Processing (NLP), Data Science
+
+- **Dr. Cepy Slamet, M.Kom. (Cepy Slamet, Ph.D.)**
+  - Jabatan: Dosen
+  - Kelompok Keahlian: Kecerdasan Artifisial (AI)
+  - Email: cepy_lucky@uinsgd.ac.id
+  - Bidang Keahlian / Minat Riset: Enterprise Information Systems, Information Technology Strategic Management
+
+- **Dr. Yana Aditia Gerhana, M.Kom.**
+  - Jabatan: Dosen
+  - Kelompok Keahlian: Kecerdasan Artifisial (AI)
+  - Email: yanagerhana@uinsgsd.ac.id
+  - Bidang Keahlian / Minat Riset: Virtual Reality, Natural Language Processing (NLP)
+
+- **Mohamad Irfan, Ph.D.**
+  - Jabatan: Dosen
+  - Kelompok Keahlian: Kecerdasan Artifisial (AI)
+  - Email: irfan.bahaf@uinsgd.ac.id
+  - Bidang Keahlian / Minat Riset: Artificial Intelligence, Information System
+
+- **Diena Rauda Ramdania, S.Pd., M.T., M.Eng.**
+  - Jabatan: Dosen
+  - Kelompok Keahlian: Kecerdasan Artifisial (AI)
+  - Email: diena.rauda@uinsgd.ac.id
+  - Bidang Keahlian / Minat Riset: Artificial Intelligence, Augmented Reality (AR), Game
+
+- **Wildan Budiawan Zulfikar, S.T., M.Kom.**
+  - Jabatan: Koordinator Laboratorium Informatika / Dosen
+  - Kelompok Keahlian: Kecerdasan Artifisial (AI)
+  - Email: (Belum tercantum di data profil web)
+  - Bidang Keahlian / Minat Riset: (Belum tercantum di data profil web)
+
+- **Jumadi, S.T., M.Cs.**
+  - Jabatan: Redaktur Website / Dosen
+  - Kelompok Keahlian: Kecerdasan Artifisial (AI)
+  - Email: jumadi@uinsgd.ac.id
+  - Bidang Keahlian / Minat Riset: Data & Knowledge Engineering, Data-Driven Thinking
+
+- **Ichsan Budiman, M.T.**
+  - Jabatan: Dosen
+  - Kelompok Keahlian: Kecerdasan Artifisial (AI)
+  - Email: ichsanbudiman@uinsgd.ac.id
+  - Bidang Keahlian / Minat Riset: Software Engineering, Image Processing, Model-based Design, Machine Learning
+
+- **Muhammad Insan Al-Amin, S.T., M.T.**
+  - Jabatan: Dosen
+  - Kelompok Keahlian: Kecerdasan Artifisial (AI)
+  - Email: muhammad.insanalamin@uinsgd.ac.id
+  - Bidang Keahlian / Minat Riset: Intelligent Systems, Machine Learning, GIS, Data Analytics & Engineering, Behavior Informatics
+
+---
+
+## 3. Kelompok Keahlian (KK) Distributed Computing
+
+- **Dr. Wisnu Uriawan, S.T., M.Kom. (Wisnu Uriawan, Ph.D.)**
+  - Jabatan: Ketua KK Distributed Computing / Dosen
+  - Kelompok Keahlian: Distributed Computing
+  - Email: wisnu_u@uinsgd.ac.id
+  - Bidang Keahlian / Minat Riset: Decision Support System (DSS), Artificial Intelligence (AI), Software Engineering (SE), Sistem Informasi (SI), Blockchain
+
+- **Prof. Dr. H. Muhammad Ali Ramdhani, S.TP., M.T.**
+  - Jabatan: Dosen (Guru Besar)
+  - Kelompok Keahlian: Distributed Computing
+  - Email: m_ali_ramdhani@uinsgd.ac.id
+  - Bidang Keahlian / Minat Riset: Information System, Expert System, Decision Support System, Strategic Management
+
+- **Agung Wahana, M.T.**
+  - Jabatan: Sekretaris Jurusan / Dosen
+  - Kelompok Keahlian: Distributed Computing
+  - Email: wahana.agung@uinsgd.ac.id
+  - Bidang Keahlian / Minat Riset: Generative Art, Software Engineering, Natural Language Processing (NLP)
+
+- **Cecep Nurul Alam, S.T., M.T.**
+  - Jabatan: Dosen
+  - Kelompok Keahlian: Distributed Computing
+  - Email: cenura@uinsgd.ac.id
+  - Bidang Keahlian / Minat Riset: Networking, Machine Learning, Software Engineering
+
+- **Ichsan Taufik, M.T.**
+  - Jabatan: Dosen
+  - Kelompok Keahlian: Distributed Computing
+  - Email: ichsan@uinsgd.ac.id
+  - Bidang Keahlian / Minat Riset: Blockchain, Information System, Algorithm & Data Structure
+
+- **Gitarja Sandi, S.T., M.T.**
+  - Jabatan: Dosen
+  - Kelompok Keahlian: Distributed Computing
+  - Email: sandi@uinsgd.ac.id
+  - Bidang Keahlian / Minat Riset: Information Technology, Computer Networking, Health Informatics, Bioinformatics
+
+- **Undang Syaripudin, S.H., M.Kom.**
+  - Jabatan: Dosen
+  - Kelompok Keahlian: Distributed Computing
+  - Email: undang_if@uinsgd.ac.id
+  - Bidang Keahlian / Minat Riset: Virtual Reality, Natural Language Processing (NLP)
+
+- **Nur Lukman, S.T., M.Kom.**
+  - Jabatan: Dosen
+  - Kelompok Keahlian: Distributed Computing
+  - Email: n.lukman@uinsgd.ac.id
+  - Bidang Keahlian / Minat Riset: Software Engineering, Informatika, Sistem Informasi, Image Processing
+
+- **Muhammad Deden Firdaus, S.T., M.Kom.**
+  - Jabatan: Dosen
+  - Kelompok Keahlian: Distributed Computing
+  - Email: deden@uinsgd.ac.id
+  - Bidang Keahlian / Minat Riset: Image Processing, Software Engineering, Natural Language Processing (NLP)
+
+- **Eva Nurlatifah, S.T., M.Cs. (M.Sc.)**
+  - Jabatan: Dosen
+  - Kelompok Keahlian: Distributed Computing
+  - Email: evanurlatifah@uinsgd.ac.id
+  - Bidang Keahlian / Minat Riset: Information Technology, Information Audit, Information System, IT Management
+
+---
+
+## 4. Dosen Lainnya (Belum Tercantum di Bagan Struktur KK)
+
+- **Rifqi Syamsul Fuadi, S.T., M.Kom.**
+  - Jabatan: Dosen
+  - Email: rifqi@uinsgd.ac.id
+  - Bidang Keahlian / Minat Riset: Information System
+
+- **Gita Cahyani Lestari, S.Kom., M.Kom.**
+  - Jabatan: Dosen
+  - Email: gitacahyani@uinsgd.ac.id
+  - Bidang Keahlian / Minat Riset: Information System
+
+- **Zalid Qomalita Hijriana, S.T., M.T.**
+  - Jabatan: Dosen
+  - Email: zalidqomalita@uinsgd.ac.id
+  - Bidang Keahlian / Minat Riset: Artificial Intelligence, Computer Vision
+
+- **Yogi Saputra, S.T., M.Kom.**
+  - Jabatan: Dosen
+  - Email: yogi.saputra@uinsgd.ac.id
+  - Bidang Keahlian / Minat Riset: Artificial Intelligence, Machine Learning, Software Engineering
+
+- **Widya Puteri Aulia, S.Kom., M.T.**
+  - Jabatan: Dosen
+  - Email: widyaputeriaulia@uinsgd.ac.id
+  - Bidang Keahlian / Minat Riset: Artificial Intelligence, Natural Language Processing (NLP), Data Science
+
+- **Lina Alfaridah ZH, S.Kom., M.Kom.**
+  - Jabatan: Dosen
+  - Email: linalfaridah@uinsgd.ac.id
+  - Bidang Keahlian / Minat Riset: Digital Forensics, Computer Science, Digital Image Processing
+
+- **Hasnatul Hidayah, S.Kom., M.Kom.**
+  - Jabatan: Dosen
+  - Email: hasnatul@uinsgd.ac.id
+  - Bidang Keahlian / Minat Riset: Information System, Business Information Management

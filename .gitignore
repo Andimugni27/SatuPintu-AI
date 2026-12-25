@@ -1,0 +1,34 @@
+# Environment & Kredensial Rahasia
+.env
+.env.local
+.env.*.local
+!.env.example
+
+# Python Virtual Environment & Cache
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Dokumen Mentah Internal
+bahan_mentah/
+
+# Node.js & Sesi Login WhatsApp Business (Sensitif)
+wa_bridge/node_modules/
+wa_bridge/auth_info_baileys/
+npm-debug.log*
+
+# Cache Skrip Ekstraksi & Generator Dataset
+scripts/.extract_cache/
+scripts/.dataset_cache/
+
+# Bobot Model Fine-Tuned IndoBERT (Ukuran Besar ~500 MB, diunduh via Google Drive)
+models/model_indobert_satupintu/
+models/*.zip
+!models/.gitkeep
+
+# File Sistem Operasi & Log Sementara
+*.log
+.DS_Store
+Thumbs.db
